@@ -89,7 +89,8 @@ namespace ArchViz.EditorTools
         public static void UpdateMaterials()
         {
             CreateMaterials();
-            Debug.Log("[ArchViz] Materials updated.");
+            UpdateProfile();
+            Debug.Log("[ArchViz] Materials and post-processing updated.");
         }
 
         [MenuItem("ArchViz/2. Bake Lighting", priority = 1)]
@@ -106,12 +107,12 @@ namespace ArchViz.EditorTools
             s_Mats = new Dictionary<string, Material>();
             M("Plaster", C(0.86f, 0.84f, 0.80f), 0.12f, normal: "plaster_nrm", nScale: 0.3f, tiling: new Vector2(3, 3));
             M("PaintSage", C(0.52f, 0.58f, 0.52f), 0.12f, normal: "plaster_nrm", nScale: 0.3f, tiling: new Vector2(3, 3));
-            M("Ceiling", C(0.92f, 0.92f, 0.90f), 0.05f);
+            M("Ceiling", C(0.96f, 0.96f, 0.95f), 0.05f);
             M("Skirting", C(0.93f, 0.93f, 0.91f), 0.6f);
             M("OakFloor", Color.white, 0.55f, tex: "oak_floor_col", normal: "oak_floor_nrm", nScale: 0.6f);
             M("OakFloorWarm", Color.white, 0.55f, tex: "oak_floor_warm_col", normal: "oak_floor_warm_nrm", nScale: 0.6f);
             M("MarbleWhite", Color.white, 0.7f, tex: "marble_white_col");
-            M("MarbleBlack", new Color(0.85f, 0.82f, 0.78f), 0.42f, tex: "marble_black_col");
+            M("MarbleBlack", new Color(1.6f, 1.55f, 1.5f), 0.5f, tex: "marble_black_col");
             M("Walnut", Color.white, 0.6f, tex: "walnut_col");
             M("Ash", Color.white, 0.5f, tex: "ash_col");
             M("LinenSand", C(0.78f, 0.70f, 0.60f), 0.15f, tex: "fabric_col", normal: "fabric_nrm", nScale: 0.5f, tiling: new Vector2(4, 4));
@@ -437,7 +438,7 @@ namespace ArchViz.EditorTools
             l.color = Color.white;
             l.shadows = shadows ? LightShadows.Soft : LightShadows.None;
             l.lightmapBakeType = LightmapBakeType.Mixed;   // baked bounce + realtime direct, still switchable
-            l.bounceIntensity = 1f;
+            l.bounceIntensity = 1.5f;
             return l;
         }
 
@@ -451,15 +452,15 @@ namespace ArchViz.EditorTools
                 if (t.name.Contains("_Down"))
                 {
                     t.rotation = Quaternion.Euler(90f, 0f, 0f);
-                    var l = AddLight(t, LightType.Spot, 2.2f, 4.5f, 3800f, false);
-                    l.spotAngle = 110f;
-                    l.innerSpotAngle = 60f;
+                    var l = AddLight(t, LightType.Spot, 4.5f, 5.5f, 4000f, false);
+                    l.spotAngle = 130f;
+                    l.innerSpotAngle = 80f;
                     var room = RoomAt(rooms, t.position);
                     if (room != null) byRoom[room].Add(l);
                 }
                 else if (t.name.Contains("Lamp"))
                 {
-                    var l = AddLight(t, LightType.Point, 1.1f, 3.0f, 3000f, false);
+                    var l = AddLight(t, LightType.Point, 2.0f, 4.0f, 3200f, false);
                     l.lightmapBakeType = LightmapBakeType.Realtime; // lamps can be moved/switched freely
                     var parent = t.parent;
                     var shade = parent != null ? parent.GetComponentsInChildren<Transform>().FirstOrDefault(x => x.name.Contains("Shade") && x.GetComponent<MeshFilter>() != null) : null;
@@ -476,7 +477,7 @@ namespace ArchViz.EditorTools
                 else
                 {
                     // pendants: controlled by the room switch
-                    var l = AddLight(t, LightType.Point, 1.4f, 3.5f, 3000f, false);
+                    var l = AddLight(t, LightType.Point, 2.5f, 4.5f, 3200f, false);
                     var room = RoomAt(rooms, t.position);
                     if (room != null) byRoom[room].Add(l);
                 }
@@ -587,10 +588,10 @@ namespace ArchViz.EditorTools
             sun.type = LightType.Directional;
             sun.useColorTemperature = true;
             sun.colorTemperature = 5600f;
-            sun.intensity = 2.0f;
+            sun.intensity = 3.0f;
             sun.shadows = LightShadows.Soft;
             sun.lightmapBakeType = LightmapBakeType.Baked;
-            sun.bounceIntensity = 1.3f;
+            sun.bounceIntensity = 1.8f;
             RenderSettings.sun = sun;
 
             var skyShader = Shader.Find("Skybox/Procedural");
@@ -603,11 +604,11 @@ namespace ArchViz.EditorTools
                 sky.SetFloat("_AtmosphereThickness", 0.9f);
                 sky.SetColor("_SkyTint", new Color(0.45f, 0.55f, 0.7f));
                 sky.SetColor("_GroundColor", new Color(0.35f, 0.33f, 0.3f));
-                sky.SetFloat("_Exposure", 1.2f);
+                sky.SetFloat("_Exposure", 1.4f);
                 RenderSettings.skybox = sky;
             }
             RenderSettings.ambientMode = AmbientMode.Skybox;
-            RenderSettings.ambientIntensity = 1.1f;
+            RenderSettings.ambientIntensity = 1.5f;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
             RenderSettings.reflectionIntensity = 0.7f;
 
@@ -676,6 +677,15 @@ namespace ArchViz.EditorTools
 
         static void SetupPostProcessing()
         {
+            var profile = UpdateProfile();
+            var go = new GameObject("Post Processing");
+            var vol = go.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.sharedProfile = profile;
+        }
+
+        static VolumeProfile UpdateProfile()
+        {
             string path = SettingsDir + "/ArchViz_PostProcessing.asset";
             var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
             if (profile == null)
@@ -689,7 +699,7 @@ namespace ArchViz.EditorTools
             bloom.threshold.Override(1.0f);
             bloom.scatter.Override(0.6f);
             var color = Comp<ColorAdjustments>(profile);
-            color.postExposure.Override(0.35f);
+            color.postExposure.Override(0.6f);
             color.contrast.Override(10f);
             color.saturation.Override(5f);
             var wb = Comp<WhiteBalance>(profile);
@@ -697,11 +707,7 @@ namespace ArchViz.EditorTools
             Comp<Vignette>(profile).intensity.Override(0.15f);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
-
-            var go = new GameObject("Post Processing");
-            var vol = go.AddComponent<Volume>();
-            vol.isGlobal = true;
-            vol.sharedProfile = profile;
+            return profile;
         }
 
         // ------------------------------------------------------------------ XR rig
