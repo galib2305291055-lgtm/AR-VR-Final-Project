@@ -1,0 +1,70 @@
+ArchViz interaction self-test   PASS 54   FAIL 0
+
+INFO  Interaction manager: XR Interaction Manager
+INFO  Interactor used: Near-Far Interactor
+PASS  XR Interaction Manager and an interactor exist in the scene
+INFO  Found: TV 1, doors 1, light switches 4, lamps 3, fan switches 2, movable furniture 18, grabbable props 24, teleport areas 4
+PASS  TV is set up
+PASS  Door is set up
+PASS  Light switch in all 4 rooms
+PASS  Floor lamp and 2 bedside lamps can be switched
+PASS  2 fan switches
+PASS  Movable furniture present
+PASS  Grabbable props present
+PASS  Teleport floors with colliders
+PASS  TV switches ON when its screen is selected (material now M_TV_On)
+PASS  TV switches OFF again
+PASS  TV remote is linked to the TV
+PASS  Remote button turns the TV on
+PASS  Remote button turns the TV off
+PASS  DoorLeaf1 opens when selected (angle 95 deg)
+PASS  DoorLeaf1 closes when selected again (angle 0 deg)
+PASS  Switch_Bedroom controls 2 lights
+PASS  Switch_Bedroom turns its lights OFF
+PASS  Switch_Bedroom turns its lights ON again
+PASS  Switch_Dining controls 5 lights
+PASS  Switch_Dining turns its lights OFF
+PASS  Switch_Dining turns its lights ON again
+PASS  Switch_LivingRoom controls 3 lights
+PASS  Switch_LivingRoom turns its lights OFF
+PASS  Switch_LivingRoom turns its lights ON again
+PASS  Switch_Kitchen controls 6 lights
+PASS  Switch_Kitchen turns its lights OFF
+PASS  Switch_Kitchen turns its lights ON again
+PASS  Nightstand_L lamp switches off
+PASS  Nightstand_L lamp switches on again
+PASS  Nightstand_R lamp switches off
+PASS  Nightstand_R lamp switches on again
+PASS  FloorLamp lamp switches off
+PASS  FloorLamp lamp switches on again
+PASS  FanSwitch_Bedroom starts the ceiling fan (rotor turned 157 deg)
+PASS  FanSwitch_Bedroom stops the fan
+PASS  FanSwitch_LivingRoom starts the ceiling fan (rotor turned 157 deg)
+PASS  FanSwitch_LivingRoom stops the fan
+PASS  Plant_Living is on an interaction layer the hand can grab
+PASS  Plant_Living can be grabbed
+PASS  Plant_Living lands upright on a surface after moving (bottom at y=0.00)
+PASS  Armchair is on an interaction layer the hand can grab
+PASS  Armchair can be grabbed
+PASS  Armchair lands upright on a surface after moving (bottom at y=0.00)
+PASS  Stool1 is on an interaction layer the hand can grab
+PASS  Stool1 can be grabbed
+PASS  Stool1 lands upright on a surface after moving (bottom at y=0.00)
+PASS  CoffeeTable is on an interaction layer the hand can grab
+PASS  CoffeeTable can be grabbed
+PASS  CoffeeTable lands upright on a surface after moving (bottom at y=0.01)
+PASS  All grabbable props rest on surfaces
+PASS  Every prop has a Rigidbody and a Collider
+PASS  Player starts standing on a teleport floor (LivingRoom_Floor)
+INFO  Heavy mesh: SlatWall/Slat47 (Combined Mesh (root: scene)) = 48,178 tris
+INFO  Heavy mesh: Bookshelf/Book18 (Combined Mesh (root: scene) 2) = 45,578 tris
+INFO  Heavy mesh: ReadingChair/ChairBack (ChairBack) = 2,048 tris
+INFO  Heavy mesh: Props/Pillow1 (Pillow1) = 2,048 tris
+INFO  Heavy mesh: Props/Pillow (Pillow) = 2,048 tris
+INFO  Heavy mesh: Armchair/ChairSeat (ChairSeat) = 2,048 tris
+INFO  Heavy mesh: Props/Cushion (Cushion) = 2,048 tris
+INFO  Heavy mesh: ReadingChair/ChairSeat (ChairSeat) = 2,048 tris
+INFO  Triangles in scene: 165,260
+INFO  Lights: 21 (20 realtime/mixed)
+INFO  Editor frame rate (Game view, not headset): 572 fps
+PASS  Triangle count is VR friendly

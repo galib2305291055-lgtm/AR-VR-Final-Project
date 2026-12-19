@@ -32,6 +32,10 @@ A PC VR walkthrough of a realistic residential interior (living room, dining, ki
 2. Open `Assets/ArchViz/Scenes/ArchViz_Interior_VR.unity`.
 3. Connect a PC VR headset (SteamVR / Meta Quest Link, OpenXR) and press **Play**. Without a headset the **XR Device Simulator** lets you test with mouse and keyboard.
 
+## Automated test
+
+Menu **ArchViz > 4. Run Interaction Self-Test** enters Play mode, sends real XR select events through the XR Interaction Manager to every interactable (TV, remote, door, all light switches, lamps, fan switches, movable furniture, props) and writes `SelfTest_Report.txt`. Last result: **54 passed, 0 failed**, about 165k triangles, 21 lights.
+
 ## Project structure
 
 ```

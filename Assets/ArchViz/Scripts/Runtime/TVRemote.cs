@@ -16,7 +16,10 @@ namespace ArchViz
         void OnEnable() => m_Grab.activated.AddListener(OnActivated);
         void OnDisable() => m_Grab.activated.RemoveListener(OnActivated);
 
-        void OnActivated(ActivateEventArgs args)
+        void OnActivated(ActivateEventArgs args) => Press();
+
+        /// <summary>Same as pulling the trigger while holding the remote.</summary>
+        public void Press()
         {
             if (tv != null) tv.Toggle();
         }
