@@ -41,7 +41,7 @@ Assets/ArchViz/
   Materials/   URP Lit materials
   Scripts/     Runtime: LightSwitch, LampToggle, FanSwitch, CeilingFan, DoorHinge, TVController, TVRemote,
                MovableFurniture, PropRespawner
-               Editor: ArchVizSceneBuilder (menu ArchViz > 1. Build VR Interior Scene / 2. Bake Lighting)
+               Editor: ArchVizSceneBuilder (menu ArchViz > 1. Build VR Interior Scene / 2. Bake Lighting / 3. Update Materials Only)
   Settings/    Lighting settings, post-processing profile
   Scenes/      ArchViz_Interior_VR.unity
 Maya/          Maya build script that creates the interior and exports the FBX
@@ -49,6 +49,7 @@ Maya/          Maya build script that creates the interior and exports the FBX
 
 ## Asset references
 
+Full list: [`Docs/ASSET_REFERENCES.md`](Docs/ASSET_REFERENCES.md).
 All models, textures and artwork were made for this project in Maya and with procedural texture generation (no downloaded third-party models).
 Frameworks: Unity VR Template, XR Interaction Toolkit (+ Starter Assets), OpenXR Plugin, Universal Render Pipeline – © Unity Technologies.
 AI assistance (Claude) was used to help write the Maya and Unity scripts.
