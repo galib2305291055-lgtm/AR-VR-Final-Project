@@ -85,6 +85,13 @@ namespace ArchViz.EditorTools
             Debug.Log("[ArchViz] VR scene built: " + ScenePath + ". Next: ArchViz > 2. Bake Lighting.");
         }
 
+        [MenuItem("ArchViz/3. Update Materials Only", priority = 2)]
+        public static void UpdateMaterials()
+        {
+            CreateMaterials();
+            Debug.Log("[ArchViz] Materials updated.");
+        }
+
         [MenuItem("ArchViz/2. Bake Lighting", priority = 1)]
         public static void Bake()
         {
@@ -104,7 +111,7 @@ namespace ArchViz.EditorTools
             M("OakFloor", Color.white, 0.55f, tex: "oak_floor_col", normal: "oak_floor_nrm", nScale: 0.6f);
             M("OakFloorWarm", Color.white, 0.55f, tex: "oak_floor_warm_col", normal: "oak_floor_warm_nrm", nScale: 0.6f);
             M("MarbleWhite", Color.white, 0.7f, tex: "marble_white_col");
-            M("MarbleBlack", Color.white, 0.62f, tex: "marble_black_col");
+            M("MarbleBlack", new Color(0.85f, 0.82f, 0.78f), 0.42f, tex: "marble_black_col");
             M("Walnut", Color.white, 0.6f, tex: "walnut_col");
             M("Ash", Color.white, 0.5f, tex: "ash_col");
             M("LinenSand", C(0.78f, 0.70f, 0.60f), 0.15f, tex: "fabric_col", normal: "fabric_nrm", nScale: 0.5f, tiling: new Vector2(4, 4));
