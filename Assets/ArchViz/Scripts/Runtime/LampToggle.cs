@@ -4,16 +4,19 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace ArchViz
 {
-    /// <summary>Select a lamp shade to switch that lamp on/off.</summary>
+    /// <summary>Touch a lamp shade from close by to switch the lamp on/off.</summary>
     [RequireComponent(typeof(XRSimpleInteractable))]
-    public class LampToggle : MonoBehaviour
+    public class LampToggle : MonoBehaviour, IUsable
     {
         public Light[] lights;
         public Renderer[] glowRenderers;
         public bool isOn = true;
+        public float maxUseDistance = 1.6f;
 
         XRSimpleInteractable m_Interactable;
         Color[] m_Glow;
+
+        public string Prompt => isOn ? "E / Click: Lamp OFF" : "E / Click: Lamp ON";
 
         void Awake()
         {
@@ -30,10 +33,14 @@ namespace ArchViz
         void OnDisable() => m_Interactable.selectEntered.RemoveListener(OnSelected);
         void Start() => Apply();
 
-        void OnSelected(SelectEnterEventArgs args)
+        void OnSelected(SelectEnterEventArgs args) => TryUse(args.interactorObject.transform.position);
+
+        public string TryUse(Vector3 userPosition)
         {
+            if (!Reach.Near(userPosition, this, maxUseDistance)) return "Go closer to the lamp";
             isOn = !isOn;
             Apply();
+            return isOn ? "Lamp ON" : "Lamp OFF";
         }
 
         void Apply()

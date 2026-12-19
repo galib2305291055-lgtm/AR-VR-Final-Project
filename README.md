@@ -6,18 +6,34 @@
 
 A PC VR walkthrough of a realistic residential interior (living room, dining, kitchen and bedroom), modelled and textured in **Autodesk Maya**, exported as FBX and made interactive in **Unity 6.3 LTS (6000.3.25f1)** with the XR Interaction Toolkit (Unity VR Template, OpenXR, URP).
 
-## What you can do in VR
+## Two ways to play
 
-| Interaction | How |
+**No headset (keyboard + mouse)** – starts automatically when no VR headset is running:
+
+| Key | Action |
 |---|---|
-| Walk around | Teleport (point at the floor), continuous move with the thumbstick, snap turn |
-| TV on / off | Point at the TV screen and select, or pick up the TV remote on the coffee table and pull the trigger |
-| Open / close the door | Select the bedroom door |
-| Room lights on / off | Wall switch in every room (living, dining, kitchen, bedroom) |
-| Lamps on / off | Select the shade of the floor lamp or a bedside lamp |
-| Ceiling fans on / off | Fan switch next to the light switch (living room and bedroom) |
-| Move furniture | Grab chairs, armchairs, stools, coffee/side tables and plants (near or with the ray) and put them somewhere else – they settle on the floor when released |
-| Pick up objects | Cushions, pillows, books, vases, bowls, fruit, candles, remote, chopping board – grab, move and throw |
+| W A S D / arrow keys | Walk (walls and furniture block you) |
+| Shift | Run |
+| Mouse | Look around |
+| E or left click | Use what you look at: light switch, fan switch, door lock, door, lamp |
+| Hold left mouse | Pick up and carry an object or furniture, release to put it down |
+| R or right click | Press the TV remote button (while holding the remote) |
+| Z / X, mouse wheel | Rotate / move what you are holding |
+| Esc | Free the mouse cursor (click to capture it again) |
+
+**VR headset (OpenXR)** – teleport, continuous move, snap turn; touch/press with your hands or controllers, grab with grip, remote button with trigger.
+
+## Interactions
+
+| What | How it works |
+|---|---|
+| Bedroom door | Starts **locked** (red lock). Go up to the door, touch the lock to unlock it (green), then touch the door to open or close it. It does not react from far away. |
+| Ceiling fans | Stopped at the start. They only spin after you turn on the **fan switch** next to the light switch (living room, bedroom). |
+| TV | Only with the **remote**: pick up the remote from the coffee table and press its button. |
+| Room lights | Wall switch in every room, used from close by. |
+| Lamps | Touch the shade of the floor lamp or a bedside lamp. |
+| Furniture | Chairs, armchairs, stools, coffee/side tables and plants can be carried to a new place; they stand upright on the floor when put down. |
+| Small objects | Cushions, pillows, books, vases, bowl, fruit, candles, remote… can be picked up, carried, dropped and thrown. |
 
 ## Realistic lighting
 
@@ -34,7 +50,7 @@ A PC VR walkthrough of a realistic residential interior (living room, dining, ki
 
 ## Automated test
 
-Menu **ArchViz > 4. Run Interaction Self-Test** enters Play mode, sends real XR select events through the XR Interaction Manager to every interactable (TV, remote, door, all light switches, lamps, fan switches, movable furniture, props) and writes `SelfTest_Report.txt`. Last result: **54 passed, 0 failed**, about 165k triangles, 21 lights.
+Menu **ArchViz > 4. Run Interaction Self-Test** enters Play mode, checks keyboard mode, walking, the door lock and distance rules, TV by remote only, fans only by switch, every light switch and lamp, and carrying furniture and objects and writes `SelfTest_Report.txt`. Last result: **50 passed, 0 failed**, about 165k triangles, 21 lights.
 
 ## Project structure
 

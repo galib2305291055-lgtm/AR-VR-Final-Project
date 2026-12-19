@@ -136,6 +136,7 @@ namespace ArchViz.EditorTools
             M("Ceramic", C(0.92f, 0.90f, 0.86f), 0.8f);
             M("CeramicDark", C(0.12f, 0.12f, 0.13f), 0.6f);
             M("Clay", C(0.66f, 0.42f, 0.30f), 0.15f);
+            M("Fruit", C(0.75f, 0.10f, 0.08f), 0.6f);
             M("Soil", C(0.10f, 0.07f, 0.05f), 0.0f);
             M("Leaf", Color.white, 0.5f, tex: "leaf_col", doubleSided: true);
             M("Stem", C(0.20f, 0.28f, 0.12f), 0.3f);
@@ -537,13 +538,61 @@ namespace ArchViz.EditorTools
         {
             foreach (var t in All(root).Where(t => t.name.StartsWith("DoorLeaf") && t.GetComponent<MeshFilter>() == null).ToList())
             {
-                FitBox(t.gameObject);
-                t.gameObject.AddComponent<XRSimpleInteractable>();
+                var doorBox = FitBox(t.gameObject);
+                var doorInteractable = t.gameObject.AddComponent<XRSimpleInteractable>();
+                doorInteractable.colliders.Clear();
+                doorInteractable.colliders.Add(doorBox); // the lock has its own collider + interactable
                 var door = t.gameObject.AddComponent<DoorHinge>();
                 door.hinge = t;
                 door.openAngle = 95f;
+                door.doorLock = AddDoorLock(t, doorBox);
                 foreach (var r in t.GetComponentsInChildren<MeshRenderer>()) r.receiveGI = ReceiveGI.LightProbes;
             }
+        }
+
+        static GameObject Cube(string name, Transform parent, Vector3 localPos, Vector3 sizeMeters, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            var ls = parent.lossyScale;
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = new Vector3(sizeMeters.x / Mathf.Abs(ls.x), sizeMeters.y / Mathf.Abs(ls.y), sizeMeters.z / Mathf.Abs(ls.z));
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+            return go;
+        }
+
+        /// <summary>Thumb-turn lock above the door handle (red = locked, green = unlocked).</summary>
+        static DoorLock AddDoorLock(Transform door, BoxCollider doorBox)
+        {
+            var handle = door.GetComponentsInChildren<Transform>().FirstOrDefault(c => c.name.StartsWith("Rose"))
+                         ?? door.GetComponentsInChildren<Transform>().FirstOrDefault(c => c.name.StartsWith("Handle"));
+            Vector3 lp = handle != null ? door.InverseTransformPoint(handle.position) : doorBox.center;
+            var ls = door.lossyScale;
+            lp.y += 0.14f / Mathf.Abs(ls.y);
+            bool thinX = doorBox.size.x * Mathf.Abs(ls.x) < doorBox.size.z * Mathf.Abs(ls.z);
+            lp = thinX ? new Vector3(doorBox.center.x, lp.y, lp.z) : new Vector3(lp.x, lp.y, doorBox.center.z);
+            float depth = 0.075f;
+            Vector3 Size(float w, float h, float d) => thinX ? new Vector3(d, h, w) : new Vector3(w, h, d);
+
+            var lockGo = new GameObject("Door Lock");
+            lockGo.transform.SetParent(door, false);
+            lockGo.transform.localPosition = lp;
+            var plate = Cube("Lock Plate", lockGo.transform, Vector3.zero, Size(0.05f, 0.09f, depth), s_Mats["Brass"]);
+            var turn = Cube("Thumb Turn", lockGo.transform, Vector3.zero, Size(0.012f, 0.045f, depth + 0.02f), s_Mats["BlackMetal"]);
+            var indicator = Cube("Lock Indicator", lockGo.transform, new Vector3(0f, -0.03f / Mathf.Abs(ls.y), 0f),
+                                 Size(0.02f, 0.012f, depth + 0.012f), s_Mats["Bulb"]);
+            var col = lockGo.AddComponent<BoxCollider>();
+            col.size = new Vector3(Size(0.08f, 0.12f, depth + 0.04f).x / Mathf.Abs(ls.x), 0.12f / Mathf.Abs(ls.y), Size(0.08f, 0.12f, depth + 0.04f).z / Mathf.Abs(ls.z));
+            lockGo.AddComponent<XRSimpleInteractable>();
+            var dl = lockGo.AddComponent<DoorLock>();
+            dl.thumbTurn = turn.transform;
+            dl.indicator = indicator.GetComponent<Renderer>();
+            dl.isLocked = true;
+            foreach (var r in lockGo.GetComponentsInChildren<MeshRenderer>()) r.receiveGI = ReceiveGI.LightProbes;
+            return dl;
         }
 
         static void SetupTV(GameObject root, List<Transform> props)
@@ -551,8 +600,7 @@ namespace ArchViz.EditorTools
             var screen = All(root).FirstOrDefault(t => t.name.StartsWith("TVScreen") && t.GetComponent<MeshRenderer>() != null);
             if (screen == null) return;
             MeshBox(screen.gameObject);
-            screen.gameObject.AddComponent<XRSimpleInteractable>();
-            var tv = screen.gameObject.AddComponent<TVController>();
+            var tv = screen.gameObject.AddComponent<TVController>(); // switched only with the remote
             tv.screen = screen.GetComponent<MeshRenderer>();
             tv.offMaterial = s_Mats["Screen"];
             tv.onMaterial = s_Mats["TV_On"];
@@ -572,6 +620,18 @@ namespace ArchViz.EditorTools
             {
                 var rc = remote.gameObject.AddComponent<TVRemote>();
                 rc.tv = tv;
+                // red power button on top of the remote
+                var mf = remote.GetComponent<MeshFilter>();
+                if (mf != null && mf.sharedMesh != null)
+                {
+                    var mb = mf.sharedMesh.bounds;
+                    var rls = remote.lossyScale;
+                    var top = mb.center + Vector3.up * mb.extents.y;
+                    float longAxis = Mathf.Max(mb.size.x, mb.size.z);
+                    var bpos = top + (mb.size.z >= mb.size.x ? Vector3.forward : Vector3.right) * (longAxis * 0.3f);
+                    var btn = Cube("Power Button", remote, bpos, new Vector3(0.014f, 0.014f, 0.014f), s_Mats["Fruit"]);
+                    rc.powerButton = btn.transform;
+                }
             }
         }
 
@@ -733,10 +793,15 @@ namespace ArchViz.EditorTools
                 Debug.LogWarning("[ArchViz] XR rig prefab not found. Import XR Interaction Toolkit Starter Assets.");
                 return;
             }
-            if (spawn != null) rig.transform.position = new Vector3(spawn.position.x, 0f, spawn.position.z);
-            if (spawn != null && look != null)
+            Physics.SyncTransforms();
+            Vector3 start = spawn != null ? new Vector3(spawn.position.x, 0f, spawn.position.z) : rig.transform.position;
+            // never spawn inside or against furniture: free spot with 1.5 m of open floor towards the TV
+            Vector3 lookDir = look != null ? look.position - start : Vector3.forward;
+            start = SpawnUtil.FindFreeSpot(start, 0f, 3.5f, lookDir, 1.5f);
+            rig.transform.position = start;
+            if (look != null)
             {
-                var dir = look.position - spawn.position;
+                var dir = look.position - start;
                 dir.y = 0;
                 if (dir.sqrMagnitude > 0.01f) rig.transform.rotation = Quaternion.LookRotation(dir);
             }
@@ -747,6 +812,37 @@ namespace ArchViz.EditorTools
                 var data = cam.GetUniversalAdditionalCameraData();
                 if (data != null) data.renderPostProcessing = true;
             }
+            AddDesktopPlayer(rig);
+        }
+
+        /// <summary>Keyboard + mouse player, switched on automatically when no headset is connected.</summary>
+        static void AddDesktopPlayer(GameObject rig)
+        {
+            var player = new GameObject("Desktop Player (keyboard + mouse)");
+            player.transform.SetPositionAndRotation(rig.transform.position + Vector3.up * 0.05f, rig.transform.rotation);
+            var cc = player.AddComponent<CharacterController>();
+            cc.height = 1.75f;
+            cc.radius = 0.25f;
+            cc.center = new Vector3(0f, 0.875f, 0f);
+            cc.stepOffset = 0.25f;
+            cc.slopeLimit = 50f;
+            var camGo = new GameObject("Player Camera");
+            camGo.tag = "MainCamera";
+            camGo.transform.SetParent(player.transform, false);
+            camGo.transform.localPosition = new Vector3(0f, 1.62f, 0f);
+            var cam = camGo.AddComponent<Camera>();
+            cam.nearClipPlane = 0.05f;
+            cam.fieldOfView = 70f;
+            camGo.AddComponent<AudioListener>();
+            var data = cam.GetUniversalAdditionalCameraData();
+            if (data != null) data.renderPostProcessing = true;
+            var dp = player.AddComponent<DesktopPlayer>();
+            dp.playerCamera = cam;
+            player.SetActive(false);
+
+            var sw = new GameObject("Desktop / VR Mode Switcher").AddComponent<DesktopModeSwitcher>();
+            sw.xrRig = rig;
+            sw.desktopPlayer = dp;
         }
     }
 }

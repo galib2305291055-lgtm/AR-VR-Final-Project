@@ -4,13 +4,18 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace ArchViz
 {
-    /// <summary>Pick up the remote and pull the trigger (Activate) to switch the TV on/off.</summary>
+    /// <summary>
+    /// TV remote. Pick it up, then press its button:
+    /// VR - pull the trigger while holding it; keyboard mode - right mouse button or R while holding it.
+    /// </summary>
     [RequireComponent(typeof(XRGrabInteractable))]
     public class TVRemote : MonoBehaviour
     {
         public TVController tv;
+        public Transform powerButton;
 
         XRGrabInteractable m_Grab;
+        float m_PressTime;
 
         void Awake() => m_Grab = GetComponent<XRGrabInteractable>();
         void OnEnable() => m_Grab.activated.AddListener(OnActivated);
@@ -18,10 +23,19 @@ namespace ArchViz
 
         void OnActivated(ActivateEventArgs args) => Press();
 
-        /// <summary>Same as pulling the trigger while holding the remote.</summary>
+        /// <summary>Press the power button (only call while the remote is held).</summary>
         public void Press()
         {
             if (tv != null) tv.Toggle();
+            m_PressTime = 0.15f;
+        }
+
+        void Update()
+        {
+            if (powerButton == null) return;
+            m_PressTime -= Time.deltaTime;
+            var s = powerButton.localScale;
+            powerButton.localScale = new Vector3(s.x, m_PressTime > 0f ? Mathf.Abs(s.x) * 0.4f : Mathf.Abs(s.x), s.z);
         }
     }
 }
