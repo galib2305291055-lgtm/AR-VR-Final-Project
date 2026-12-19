@@ -103,8 +103,8 @@ namespace ArchViz.EditorTools
             M("Skirting", C(0.93f, 0.93f, 0.91f), 0.6f);
             M("OakFloor", Color.white, 0.55f, tex: "oak_floor_col", normal: "oak_floor_nrm", nScale: 0.6f);
             M("OakFloorWarm", Color.white, 0.55f, tex: "oak_floor_warm_col", normal: "oak_floor_warm_nrm", nScale: 0.6f);
-            M("MarbleWhite", Color.white, 0.85f, tex: "marble_white_col");
-            M("MarbleBlack", Color.white, 0.88f, tex: "marble_black_col");
+            M("MarbleWhite", Color.white, 0.7f, tex: "marble_white_col");
+            M("MarbleBlack", Color.white, 0.62f, tex: "marble_black_col");
             M("Walnut", Color.white, 0.6f, tex: "walnut_col");
             M("Ash", Color.white, 0.5f, tex: "ash_col");
             M("LinenSand", C(0.78f, 0.70f, 0.60f), 0.15f, tex: "fabric_col", normal: "fabric_nrm", nScale: 0.5f, tiling: new Vector2(4, 4));
@@ -122,7 +122,7 @@ namespace ArchViz.EditorTools
             M("Aluminium", C(0.20f, 0.20f, 0.21f), 0.65f, metallic: 1f);
             M("Lacquer", C(0.90f, 0.89f, 0.86f), 0.75f);
             M("LacquerSage", C(0.47f, 0.54f, 0.48f), 0.7f);
-            M("Screen", C(0.01f, 0.01f, 0.01f), 0.95f);
+            M("Screen", C(0.02f, 0.02f, 0.02f), 0.8f);
             M("TV_On", Color.black, 0.9f, emissionTex: "tv_on", emission: Color.white * 1.2f);
             M("BlackGlass", C(0.01f, 0.01f, 0.01f), 0.97f);
             M("Ceramic", C(0.92f, 0.90f, 0.86f), 0.8f);
@@ -602,7 +602,7 @@ namespace ArchViz.EditorTools
             RenderSettings.ambientMode = AmbientMode.Skybox;
             RenderSettings.ambientIntensity = 1.1f;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
-            RenderSettings.reflectionIntensity = 1f;
+            RenderSettings.reflectionIntensity = 0.7f;
 
             // reflection probes + light probes per room
             foreach (var kv in rooms)
